@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Àṣeyẹ | African Attire Marketplace</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👑</text></svg>">
+</head>
+<body>
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-spinner">
+        <div class="spinner"></div>
+        <p>Loading Àṣeyẹ...</p>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="logo">
+                    <i class="fas fa-crown"></i>
+                    <div>
+                        <span class="logo-text">Àṣeyẹ</span>
+                        <span class="logo-subtitle">African Attire Marketplace</span>
+                    </div>
+                </div>
+                
+                <div class="nav-menu">
+                    <a href="#home" class="nav-link active" data-section="home"><i class="fas fa-home"></i> Home</a>
+                    <a href="#browse" class="nav-link" data-section="browse"><i class="fas fa-search"></i> Browse</a>
+                    <a href="#sell" class="nav-link" data-section="sell"><i class="fas fa-plus-circle"></i> Sell</a>
+                    <a href="#about" class="nav-link" data-section="about"><i class="fas fa-info-circle"></i> About</a>
+                    
+                    <div class="user-menu" id="userMenu">
+                        <div class="guest-only">
+                            <button class="btn-outline btn-small" onclick="showLoginModal()">Login</button>
+                            <button class="btn-primary btn-small" onclick="showRegisterModal()">Sign Up</button>
+                        </div>
+                        <div class="auth-only" style="display: none;">
+                            <img id="userAvatar" src="" alt="User" class="user-avatar">
+                            <span id="userName">User</span>
+                            <i class="fas fa-chevron-down"></i>
+                            <div class="user-dropdown">
+                                <a href="#" onclick="showProfile()"><i class="fas fa-user"></i> Profile</a>
+                                <a href="#" onclick="showFavorites()"><i class="fas fa-heart"></i> Favorites</a>
+                                <a href="#" onclick="showMyListings()"><i class="fas fa-list"></i> My Listings</a>
+                                <hr>
+                                <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="#home" class="mobile-nav-link active"><i class="fas fa-home"></i> Home</a>
+        <a href="#browse" class="mobile-nav-link"><i class="fas fa-search"></i> Browse</a>
+        <a href="#sell" class="mobile-nav-link"><i class="fas fa-plus-circle"></i> Sell</a>
+        <a href="#about" class="mobile-nav-link"><i class="fas fa-info-circle"></i> About</a>
+        <div class="mobile-auth">
+            <button class="btn-outline btn-block" onclick="showLoginModal()">Login</button>
+            <button class="btn-primary btn-block" onclick="showRegisterModal()">Sign Up</button>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-section">
+        <div class="hero-container">
+            <div class="hero-content">
+                <div class="badge">
+                    <i class="fas fa-star"></i>
+                    <span>Trusted by 500+ Africans</span>
+                </div>
+                <h1 class="hero-title">
+                    <span class="highlight">Share Your</span>
+                    <span class="highlight">Cultural Heritage</span>
+                </h1>
+                <p class="hero-subtitle">Buy & sell pre-loved African wedding attire, aṣọ òkè, agbada, and traditional wear. Give your special attire a second life.</p>
+                
+                <div class="hero-cta">
+                    <button class="btn-primary btn-large" onclick="scrollToSection('browse')">
+                        <i class="fas fa-shopping-bag"></i> Shop Attire
+                    </button>
+                    <button class="btn-secondary btn-large" onclick="scrollToSection('sell')">
+                        <i class="fas fa-tag"></i> Sell Now
+                    </button>
+                </div>
+                
+                <div class="hero-features">
+                    <div class="feature">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Secure Payments</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-shipping-fast"></i>
+                        <span>Nationwide Delivery</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-headset"></i>
+                        <span>24/7 Support</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="hero-image">
+                <div class="image-frame">
+                    <img src="https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Beautiful African Attire" id="heroImage">
+                    <div class="image-badge">
+                        <div class="badge-content">
+                            <span class="badge-text">Trending Now</span>
+                            <span class="badge-subtext">Aṣọ Òkè Sets</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section class="categories-section">
+        <div class="container">
+            <h2 class="section-title">Shop by Category</h2>
+            <p class="section-subtitle">Find the perfect traditional attire for any occasion</p>
+            
+            <div class="categories-grid">
+                <div class="category-card" data-category="aso-oke" onclick="filterByCategory('aso-oke')">
+                    <div class="category-image" style="background-image: url('https://images.unsplash.com/photo-1563178572-2c6c54b42526?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=80')"></div>
+                    <div class="category-content">
+                        <h3><i class="fas fa-vest"></i> Aṣọ Òkè</h3>
+                        <p>Traditional Yoruba wedding attire</p>
+                        <span class="category-count">342 items</span>
+                    </div>
+                </div>
+                
+                <div class="category-card" data-category="ankara" onclick="filterByCategory('ankara')">
+                    <div class="category-image" style="background-image: url('https://images.unsplash.com/photo-1520639888713-7851133b1ed0?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=80')"></div>
+                    <div class="category-content">
+                        <h3><i class="fas fa-tshirt"></i> Ankara Dresses</h3>
+                        <p>Modern African print dresses</p>
+                        <span class="category-count">256 items</span>
+                    </div>
+                </div>
+                
+                <div class="category-card" data-category="agbada" onclick="filterByCategory('agbada')">
+                    <div class="category-image" style="background-image: url('https://images.unsplash.com/photo-1511895426328-dc8714191300?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=80')"></div>
+                    <div class="category-content">
+                        <h3><i class="fas fa-user-tie"></i> Agbada & Kaftan</h3>
+                        <p>Men's traditional formal wear</p>
+                        <span class="category-count">189 items</span>
+                    </div>
+                </div>
+                
+                <div class="category-card" data-category="gele" onclick="filterByCategory('gele')">
+                    <div class="category-image" style="background-image: url('https://images.unsplash.com/photo-1519692171158-bccacf7cdbd2?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=80')"></div>
+                    <div class="category-content">
+                        <h3><i class="fas fa-head-side-heart"></i> Gele & Headwraps</h3>
+                        <p>Traditional headpieces & wrappers</p>
+                        <span class="category-count">167 items</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Listings -->
+    <section id="browse" class="listings-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Featured Attire</h2>
+                <div class="section-actions">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="Search for aṣọ òkè, ankara, agbada...">
+                        <button class="search-btn" onclick="searchListings()">Search</button>
+                    </div>
+                    <div class="view-controls">
+                        <button class="view-btn active" onclick="setGridView()"><i class="fas fa-th"></i></button>
+                        <button class="view-btn" onclick="setListView()"><i class="fas fa-list"></i></button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="filters">
+                <div class="filter-group">
+                    <label><i class="fas fa-filter"></i> Filter by:</label>
+                    <select class="filter-select" id="categoryFilter" onchange="filterListings()">
+                        <option value="all">All Categories</option>
+                        <option value="aso-oke">Aṣọ Òkè</option>
+                        <option value="ankara">Ankara</option>
+                        <option value="agbada">Agbada/Kaftan</option>
+                        <option value="gele">Gele/Headwraps</option>
+                        <option value="bridal">Bridal Sets</option>
+                        <option value="accessories">Accessories</option>
+                    </select>
+                    <select class="filter-select" id="locationFilter" onchange="filterListings()">
+                        <option value="all">All Locations</option>
+                        <option value="lagos">Lagos</option>
+                        <option value="abuja">Abuja</option>
+                        <option value="accra">Accra</option>
+                        <option value="london">London</option>
+                        <option value="atlanta">Atlanta</option>
+                    </select>
+                    <select class="filter-select" id="priceFilter" onchange="filterListings()">
+                        <option value="all">Any Price</option>
+                        <option value="0-10000">Under ₦10,000</option>
+                        <option value="10000-50000">₦10,000 - ₦50,000</option>
+                        <option value="50000-100000">₦50,000 - ₦100,000</option>
+                        <option value="100000+">Over ₦100,000</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="listings-info">
+                <span id="listingsCount">Loading listings...</span>
+                <div class="sort-by">
+                    <label>Sort by:</label>
+                    <select id="sortBy" onchange="sortListings()">
+                        <option value="newest">Newest First</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                        <option value="popular">Most Popular</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div id="listingsGrid" class="listings-grid grid-view">
+                <!-- Listings will be loaded here -->
+                <div class="loading-listings">
+                    <div class="spinner"></div>
+                    <p>Loading beautiful attire...</p>
+                </div>
+            </div>
+            
+            <div class="load-more">
+                <button class="btn-secondary" id="loadMoreBtn" onclick="loadMoreListings()">
+                    <i class="fas fa-sync-alt"></i> Load More Items
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sell Section -->
+    <section id="sell" class="sell-section">
+        <div class="container">
+            <div class="sell-header">
+                <h2 class="section-title">Sell Your Attire</h2>
+                <p class="section-subtitle">Turn your pre-loved attire into cash. It's fast, easy, and secure.</p>
+            </div>
+            
+            <div class="sell-steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3><i class="fas fa-camera"></i> List Your Item</h3>
+                        <p>Take clear photos and describe your item</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3><i class="fas fa-bullhorn"></i> Set Your Price</h3>
+                        <p>Price competitively for quick sale</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3><i class="fas fa-shipping-fast"></i> We Handle Shipping</h3>
+                        <p>We arrange pickup and delivery</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h3><i class="fas fa-money-bill-wave"></i> Get Paid</h3>
+                        <p>Receive money once item is delivered</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sell-container">
+                <div class="sell-info">
+                    <div class="info-card">
+                        <h3><i class="fas fa-percentage"></i> Low 5% Commission</h3>
+                        <p>Only pay when you sell. No listing fees.</p>
+                    </div>
+                    <div class="info-card">
+                        <h3><i class="fas fa-shield-alt"></i> Secure Payment</h3>
+                        <p>Money held in escrow until delivery confirmed</p>
+                    </div>
+                    <div class="info-card">
+                        <h3><i class="fas fa-truck"></i> Free Shipping Label</h3>
+                        <p>Get discounted rates with our partners</p>
+                    </div>
+                    <div class="info-card">
+                        <h3><i class="fas fa-headset"></i> Dedicated Support</h3>
+                        <p>Our team helps you sell faster</p>
+                    </div>
+                </div>
+                
+                <div class="sell-form-container">
+                    <div class="form-card">
+                        <h3><i class="fas fa-plus-circle"></i> List Your Item</h3>
+                        <form id="listingForm">
+                            <div class="form-group">
+                                <label for="itemTitle"><i class="fas fa-heading"></i> Item Title *</label>
+                                <input type="text" id="itemTitle" placeholder="e.g., Blue Aṣọ Òkè Complete Set" required>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="itemCategory"><i class="fas fa-tag"></i> Category *</label>
+                                    <select id="itemCategory" required>
+                                        <option value="">Select Category</option>
+                                        <option value="aso-oke">Aṣọ Òkè</option>
+                                        <option value="ankara">Ankara Dress</option>
+                                        <option value="agbada">Agbada/Kaftan</option>
+                                        <option value="gele">Gele/Headwrap</option>
+                                        <option value="bridal">Bridal Set</option>
+                                        <option value="accessories">Accessories</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="itemSize"><i class="fas fa-ruler"></i> Size *</label>
+                                    <select id="itemSize" required>
+                                        <option value="">Select Size</option>
+                                        <option value="small">Small</option>
+                                        <option value="medium">Medium</option>
+                                        <option value="large">Large</option>
+                                        <option value="xl">XL</option>
+                                        <option value="custom">Custom/Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="itemPrice"><i class="fas fa-money-bill"></i> Price (₦) *</label>
+                                    <div class="price-input">
+                                        <span class="currency">₦</span>
+                                        <input type="number" id="itemPrice" placeholder="0.00" min="0" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="itemCondition"><i class="fas fa-star"></i> Condition *</label>
+                                    <select id="itemCondition" required>
+                                        <option value="">Select Condition</option>
+                                        <option value="new">New (Never Worn)</option>
+                                        <option value="excellent">Excellent</option>
+                                        <option value="good">Good</option>
+                                        <option value="fair">Fair</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="itemLocation"><i class="fas fa-map-marker-alt"></i> Location *</label>
+                                <input type="text" id="itemLocation" placeholder="e.g., Lagos, Nigeria" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="itemDescription"><i class="fas fa-file-alt"></i> Description *</label>
+                                <textarea id="itemDescription" rows="3" placeholder="Describe your item in detail. Include fabric, color, measurements, and any accessories included." required></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label><i class="fas fa-images"></i> Upload Photos (Max 4)</label>
+                                <div class="upload-area" id="uploadArea" onclick="document.getElementById('itemPhotos').click()">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <p>Click to upload or drag & drop</p>
+                                    <p class="upload-note">JPEG, PNG or WEBP (Max 5MB each)</p>
+                                </div>
+                                <input type="file" id="itemPhotos" accept="image/*" multiple hidden onchange="handleImageUpload(event)">
+                                <div id="previewContainer" class="preview-container"></div>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="button" class="btn-secondary" onclick="resetForm()">Clear Form</button>
+                                <button type="submit" class="btn-primary">
+                                    <i class="fas fa-check"></i> List Item for Sale
+                                </button>
+                            </div>
+                            
+                            <p class="form-note"><i class="fas fa-info-circle"></i> By listing, you agree to our <a href="#">Terms of Service</a>. We charge 5% only when sold.</p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about-section">
+        <div class="container">
+            <h2 class="section-title">About Àṣeyẹ</h2>
+            <p class="section-subtitle">Preserving African heritage through sustainable fashion</p>
+            
+            <div class="about-content">
+                <div class="about-text">
+                    <h3><i class="fas fa-hands-helping"></i> Our Mission</h3>
+                    <p>Àṣeyẹ (meaning "One who makes it happen" in Yoruba) connects Africans worldwide to share cultural heritage through attire. We believe every piece of traditional wear tells a story and deserves to be preserved and passed on.</p>
+                    
+                    <h3><i class="fas fa-leaf"></i> Sustainable Fashion</h3>
+                    <p>By buying and selling pre-loved attire, we reduce textile waste and make traditional wear more accessible. Each item sold saves approximately 2,700 liters of water used in textile production.</p>
+                    
+                    <h3><i class="fas fa-users"></i> Community Trust</h3>
+                    <p>We verify all sellers and provide secure escrow payments. Our community guidelines ensure respectful and authentic transactions.</p>
+                    
+                    <div class="stats">
+                        <div class="stat">
+                            <span class="stat-number">1,200+</span>
+                            <span class="stat-label">Items Listed</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">800+</span>
+                            <span class="stat-label">Happy Customers</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">₦25M+</span>
+                            <span class="stat-label">Total Sales</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">15+</span>
+                            <span class="stat-label">Countries</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="about-image">
+                    <div class="image-collage">
+                        <img src="https://images.unsplash.com/photo-1511988617509-a57c8a288659?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=80" alt="African Wedding">
+                        <img src="https://images.unsplash.com/photo-1567401893414-76b7b1e5a7a5?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=80" alt="Traditional Attire">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <i class="fas fa-crown"></i>
+                        <span>Àṣeyẹ</span>
+                    </div>
+                    <p class="footer-description">Connecting African diaspora through shared cultural heritage in attire</p>
+                    <div class="newsletter">
+                        <h4>Stay Updated</h4>
+                        <div class="newsletter-form">
+                            <input type="email" placeholder="Your email address">
+                            <button class="btn-primary"><i class="fas fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Categories</h4>
+                    <a href="#" onclick="filterByCategory('aso-oke')">Aṣọ Òkè</a>
+                    <a href="#" onclick="filterByCategory('ankara')">Ankara Dresses</a>
+                    <a href="#" onclick="filterByCategory('agbada')">Agbada & Kaftan</a>
+                    <a href="#" onclick="filterByCategory('gele')">Gele & Headwraps</a>
+                    <a href="#" onclick="filterByCategory('bridal')">Bridal Sets</a>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Support</h4>
+                    <a href="#" onclick="showHelp()">Help Center</a>
+                    <a href="#" onclick="showSafety()">Safety Guidelines</a>
+                    <a href="#" onclick="showShipping()">Shipping Guide</a>
+                    <a href="#" onclick="showTerms()">Terms of Service</a>
+                    <a href="#" onclick="showPrivacy()">Privacy Policy</a>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Contact Us</h4>
+                    <p><i class="fas fa-envelope"></i> support@aseye.com</p>
+                    <p><i class="fas fa-phone"></i> +234 800-ASE-YE11</p>
+                    <p><i class="fas fa-map-marker-alt"></i> Lagos | Accra | London | Atlanta</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-whatsapp"></i></a>
+                        <a href="#"><i class="fab fa-tiktok"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 Àṣeyẹ African Attire Marketplace. All rights reserved.</p>
+                <div class="payment-methods">
+                    <i class="fab fa-cc-visa"></i>
+                    <i class="fab fa-cc-mastercard"></i>
+                    <i class="fab fa-cc-paypal"></i>
+                    <i class="fas fa-university"></i>
+                    <span>Secure Payments</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Chat Widget -->
+    <div class="chat-widget" onclick="openChat()">
+        <div class="chat-icon">
+            <i class="fas fa-comments"></i>
+            <span class="chat-badge">3</span>
+        </div>
+        <span class="chat-label">Need help?</span>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeLoginModal()">&times;</span>
+            <div class="modal-header">
+                <h2><i class="fas fa-sign-in-alt"></i> Welcome Back</h2>
+                <p>Sign in to your Àṣeyẹ account</p>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">Email Address</label>
+                    <input type="email" id="loginEmail" placeholder="your@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <div class="password-input">
+                        <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                        <button type="button" class="toggle-password" onclick="togglePassword('loginPassword')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-options">
+                    <label class="checkbox">
+                        <input type="checkbox"> Remember me
+                    </label>
+                    <a href="#" class="forgot-password">Forgot password?</a>
+                </div>
+                <button type="submit" class="btn-primary btn-block">
+                    <i class="fas fa-sign-in-alt"></i> Sign In
+                </button>
+                <div class="divider">
+                    <span>or continue with</span>
+                </div>
+                <div class="social-login">
+                    <button type="button" class="btn-social google">
+                        <i class="fab fa-google"></i> Google
+                    </button>
+                    <button type="button" class="btn-social facebook">
+                        <i class="fab fa-facebook"></i> Facebook
+                    </button>
+                </div>
+                <p class="modal-footer">
+                    Don't have an account? <a href="#" onclick="switchToRegister()">Sign up here</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeRegisterModal()">&times;</span>
+            <div class="modal-header">
+                <h2><i class="fas fa-user-plus"></i> Join Àṣeyẹ</h2>
+                <p>Create your free account</p>
+            </div>
+            <form id="registerForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstName">First Name</label>
+                        <input type="text" id="firstName" placeholder="John" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">Last Name</label>
+                        <input type="text" id="lastName" placeholder="Doe" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">Email Address</label>
+                    <input type="email" id="registerEmail" placeholder="your@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Password</label>
+                    <div class="password-input">
+                        <input type="password" id="registerPassword" placeholder="Create a password" required>
+                        <button type="button" class="toggle-password" onclick="togglePassword('registerPassword')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <p class="password-hint">Must be at least 8 characters with letters and numbers</p>
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input type="password" id="confirmPassword" placeholder="Confirm your password" required>
+                </div>
+                <div class="form-group">
+                    <label for="userLocation">Location</label>
+                    <input type="text" id="userLocation" placeholder="e.g., Lagos, Nigeria" required>
+                </div>
+                <div class="form-options">
+                    <label class="checkbox">
+                        <input type="checkbox" required> I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+                    </label>
+                    <label class="checkbox">
+                        <input type="checkbox"> I want to receive fashion tips and updates
+                    </label>
+                </div>
+                <button type="submit" class="btn-primary btn-block">
+                    <i class="fas fa-user-plus"></i> Create Account
+                </button>
+                <p class="modal-footer">
+                    Already have an account? <a href="#" onclick="switchToLogin()">Sign in here</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Success Toast -->
+    <div id="successToast" class="toast success">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Operation successful!</span>
+    </div>
+
+    <!-- Error Toast -->
+    <div id="errorToast" class="toast error">
+        <i class="fas fa-exclamation-circle"></i>
+        <span id="errorMessage">An error occurred!</span>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script src="auth.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

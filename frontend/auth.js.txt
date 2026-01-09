@@ -1,0 +1,525 @@
+// Authentication Manager for Àṣeyẹ Marketplace
+class AuthManager {
+    constructor() {
+        this.supabase = null;
+        this.user = null;
+        this.session = null;
+        this.isInitialized = false;
+    }
+
+    // Initialize Supabase client
+    async init() {
+        if (this.isInitialized) return;
+
+        try {
+            // Create Supabase client
+            this.supabase = supabase.createClient(
+                SUPABASE_URL,
+                SUPABASE_ANON_KEY,
+                {
+                    auth: {
+                        autoRefreshToken: true,
+                        persistSession: true,
+                        detectSessionInUrl: true
+                    }
+                }
+            );
+
+            // Check for existing session
+            const { data: { session }, error } = await this.supabase.auth.getSession();
+            
+            if (error) {
+                console.error('Error getting session:', error);
+                return;
+            }
+
+            if (session) {
+                this.session = session;
+                this.user = session.user;
+                this.setupAuthStateListener();
+            }
+
+            this.isInitialized = true;
+            console.log('Auth initialized:', this.user ? 'User logged in' : 'No user');
+
+        } catch (error) {
+            console.error('Auth initialization error:', error);
+        }
+    }
+
+    // Get current session
+    async getSession() {
+        if (!this.isInitialized) {
+            await this.init();
+        }
+
+        if (this.session) {
+            return this.session;
+        }
+
+        // Try to get session from Supabase
+        const { data: { session }, error } = await this.supabase.auth.getSession();
+        
+        if (error) {
+            console.error('Error getting session:', error);
+            return null;
+        }
+
+        this.session = session;
+        this.user = session?.user || null;
+        
+        return session;
+    }
+
+    // Login with email and password
+    async login(email, password) {
+        try {
+            if (!this.isInitialized) {
+                await this.init();
+            }
+
+            const { data, error } = await this.supabase.auth.signInWithPassword({
+                email,
+                password
+            });
+
+            if (error) throw error;
+
+            this.user = data.user;
+            this.session = data.session;
+            
+            // Update user profile if needed
+            await this.ensureUserProfile();
+            
+            return data;
+
+        } catch (error) {
+            console.error('Login error:', error);
+            throw new Error(this.getAuthErrorMessage(error));
+        }
+    }
+
+    // Register new user
+    async register(email, password, userData) {
+        try {
+            if (!this.isInitialized) {
+                await this.init();
+            }
+
+            const { data, error } = await this.supabase.auth.signUp({
+                email,
+                password,
+                options: {
+                    data: userData
+                }
+            });
+
+            if (error) throw error;
+
+            this.user = data.user;
+            this.session = data.session;
+            
+            // Create user profile
+            if (data.user) {
+                await this.createUserProfile(data.user.id, userData);
+            }
+
+            return data;
+
+        } catch (error) {
+            console.error('Register error:', error);
+            throw new Error(this.getAuthErrorMessage(error));
+        }
+    }
+
+    // Logout
+    async logout() {
+        try {
+            if (!this.isInitialized) {
+                await this.init();
+            }
+
+            const { error } = await this.supabase.auth.signOut();
+            if (error) throw error;
+
+            this.user = null;
+            this.session = null;
+            
+            // Clear any local storage
+            localStorage.removeItem('aseye_favorites');
+            localStorage.removeItem('aseye_cart');
+
+        } catch (error) {
+            console.error('Logout error:', error);
+            throw new Error('Failed to logout. Please try again.');
+        }
+    }
+
+    // Get current user
+    getCurrentUser() {
+        return this.user;
+    }
+
+    // Get auth token
+    async getToken() {
+        if (!this.session) {
+            await this.getSession();
+        }
+        
+        return this.session?.access_token || null;
+    }
+
+    // Check if user is authenticated
+    isAuthenticated() {
+        return !!this.user;
+    }
+
+    // Setup auth state listener
+    setupAuthStateListener() {
+        if (!this.isInitialized) return;
+
+        this.supabase.auth.onAuthStateChange((event, session) => {
+            console.log('Auth state changed:', event);
+            
+            switch (event) {
+                case 'SIGNED_IN':
+                    this.user = session.user;
+                    this.session = session;
+                    this.onAuthStateChange(true);
+                    break;
+                    
+                case 'SIGNED_OUT':
+                    this.user = null;
+                    this.session = null;
+                    this.onAuthStateChange(false);
+                    break;
+                    
+                case 'TOKEN_REFRESHED':
+                    this.session = session;
+                    break;
+                    
+                case 'USER_UPDATED':
+                    this.user = session?.user || null;
+                    break;
+            }
+        });
+    }
+
+    // Create user profile in database
+    async createUserProfile(userId, userData) {
+        try {
+            const profile = {
+                id: userId,
+                username: userData.username || userData.email.split('@')[0],
+                full_name: userData.full_name || '',
+                location: userData.location || '',
+                created_at: new Date().toISOString()
+            };
+
+            // Save to localStorage for demo (in production, save to database)
+            const profiles = JSON.parse(localStorage.getItem('aseye_profiles') || '{}');
+            profiles[userId] = profile;
+            localStorage.setItem('aseye_profiles', JSON.stringify(profiles));
+
+            // In production, you would call your backend API here:
+            // await fetch('/api/profiles', {
+            // method: 'POST',
+            // headers: {
+            // 'Authorization': `Bearer ${this.session.access_token}`,
+            // 'Content-Type': 'application/json'
+            // },
+            // body: JSON.stringify(profile)
+            // });
+
+        } catch (error) {
+            console.error('Error creating profile:', error);
+        }
+    }
+
+    // Ensure user profile exists
+    async ensureUserProfile() {
+        if (!this.user) return;
+
+        const profiles = JSON.parse(localStorage.getItem('aseye_profiles') || '{}');
+        
+        if (!profiles[this.user.id]) {
+            await this.createUserProfile(this.user.id, {
+                username: this.user.email.split('@')[0],
+                full_name: this.user.user_metadata?.full_name || '',
+                location: this.user.user_metadata?.location || ''
+            });
+        }
+    }
+
+    // Get user profile
+    async getUserProfile() {
+        if (!this.user) return null;
+
+        const profiles = JSON.parse(localStorage.getItem('aseye_profiles') || '{}');
+        return profiles[this.user.id] || null;
+    }
+
+    // Update user profile
+    async updateProfile(updates) {
+        try {
+            if (!this.user) {
+                throw new Error('No user logged in');
+            }
+
+            const profiles = JSON.parse(localStorage.getItem('aseye_profiles') || '{}');
+            const currentProfile = profiles[this.user.id] || {};
+            
+            profiles[this.user.id] = {
+                ...currentProfile,
+                ...updates,
+                updated_at: new Date().toISOString()
+            };
+            
+            localStorage.setItem('aseye_profiles', JSON.stringify(profiles));
+
+            // In production, update via API
+            // const token = await this.getToken();
+            // await fetch(`/api/profiles/${this.user.id}`, {
+            // method: 'PUT',
+            // headers: {
+            // 'Authorization': `Bearer ${token}`,
+            // 'Content-Type': 'application/json'
+            // },
+            // body: JSON.stringify(updates)
+            // });
+
+            return profiles[this.user.id];
+
+        } catch (error) {
+            console.error('Error updating profile:', error);
+            throw error;
+        }
+    }
+
+    // Password reset
+    async resetPassword(email) {
+        try {
+            if (!this.isInitialized) {
+                await this.init();
+            }
+
+            const { error } = await this.supabase.auth.resetPasswordForEmail(email, {
+                redirectTo: `${window.location.origin}/reset-password.html`
+            });
+
+            if (error) throw error;
+
+            return true;
+
+        } catch (error) {
+            console.error('Password reset error:', error);
+            throw new Error(this.getAuthErrorMessage(error));
+        }
+    }
+
+    // Update password
+    async updatePassword(newPassword) {
+        try {
+            if (!this.isInitialized) {
+                await this.init();
+            }
+
+            const { error } = await this.supabase.auth.updateUser({
+                password: newPassword
+            });
+
+            if (error) throw error;
+
+            return true;
+
+        } catch (error) {
+            console.error('Update password error:', error);
+            throw new Error(this.getAuthErrorMessage(error));
+        }
+    }
+
+    // Update email
+    async updateEmail(newEmail) {
+        try {
+            if (!this.isInitialized) {
+                await this.init();
+            }
+
+            const { error } = await this.supabase.auth.updateUser({
+                email: newEmail
+            });
+
+            if (error) throw error;
+
+            return true;
+
+        } catch (error) {
+            console.error('Update email error:', error);
+            throw new Error(this.getAuthErrorMessage(error));
+        }
+    }
+
+    // Delete account
+    async deleteAccount() {
+        try {
+            if (!this.user) {
+                throw new Error('No user logged in');
+            }
+
+            // In production, call your backend API to delete user data
+            const token = await this.getToken();
+            
+            // First delete user data from your database
+            // await fetch('/api/users/me', {
+            // method: 'DELETE',
+            // headers: {
+            // 'Authorization': `Bearer ${token}`
+            // }
+            // });
+
+            // Then delete from Supabase
+            const { error } = await this.supabase.auth.admin.deleteUser(this.user.id);
+            if (error) throw error;
+
+            // Logout locally
+            this.user = null;
+            this.session = null;
+
+            return true;
+
+        } catch (error) {
+            console.error('Delete account error:', error);
+            throw new Error('Failed to delete account. Please contact support.');
+        }
+    }
+
+    // Get user favorites
+    getFavorites() {
+        if (!this.user) return [];
+        
+        const favorites = JSON.parse(localStorage.getItem('aseye_favorites') || '{}');
+        return favorites[this.user.id] || [];
+    }
+
+    // Add to favorites
+    addToFavorites(listingId) {
+        if (!this.user) return false;
+
+        const favorites = JSON.parse(localStorage.getItem('aseye_favorites') || '{}');
+        const userFavorites = favorites[this.user.id] || [];
+        
+        if (!userFavorites.includes(listingId)) {
+            userFavorites.push(listingId);
+            favorites[this.user.id] = userFavorites;
+            localStorage.setItem('aseye_favorites', JSON.stringify(favorites));
+            return true;
+        }
+        
+        return false;
+    }
+
+    // Remove from favorites
+    removeFromFavorites(listingId) {
+        if (!this.user) return false;
+
+        const favorites = JSON.parse(localStorage.getItem('aseye_favorites') || '{}');
+        const userFavorites = favorites[this.user.id] || [];
+        
+        const index = userFavorites.indexOf(listingId);
+        if (index > -1) {
+            userFavorites.splice(index, 1);
+            favorites[this.user.id] = userFavorites;
+            localStorage.setItem('aseye_favorites', JSON.stringify(favorites));
+            return true;
+        }
+        
+        return false;
+    }
+
+    // Check if item is in favorites
+    isInFavorites(listingId) {
+        if (!this.user) return false;
+
+        const favorites = JSON.parse(localStorage.getItem('aseye_favorites') || '{}');
+        const userFavorites = favorites[this.user.id] || [];
+        return userFavorites.includes(listingId);
+    }
+
+    // Error message helper
+    getAuthErrorMessage(error) {
+        console.error('Auth error details:', error);
+        
+        if (error.message.includes('Invalid login credentials')) {
+            return 'Invalid email or password. Please try again.';
+        }
+        
+        if (error.message.includes('User already registered')) {
+            return 'An account with this email already exists. Please login instead.';
+        }
+        
+        if (error.message.includes('Email not confirmed')) {
+            return 'Please check your email to verify your account before logging in.';
+        }
+        
+        if (error.message.includes('Password should be at least')) {
+            return 'Password must be at least 6 characters long.';
+        }
+        
+        if (error.message.includes('rate limit')) {
+            return 'Too many attempts. Please try again in a few minutes.';
+        }
+        
+        if (error.message.includes('network')) {
+            return 'Network error. Please check your connection and try again.';
+        }
+        
+        return error.message || 'An unexpected error occurred. Please try again.';
+    }
+
+    // Callback for auth state changes (to be overridden by main app)
+    onAuthStateChange(isAuthenticated) {
+        console.log('Auth state changed:', isAuthenticated ? 'Logged in' : 'Logged out');
+        // This will be overridden by the main application
+    }
+
+    // Get user stats
+    async getUserStats() {
+        if (!this.user) return null;
+
+        try {
+            const token = await this.getToken();
+            
+            // In production, fetch from your API
+            // const response = await fetch('/api/users/me/stats', {
+            // headers: {
+            // 'Authorization': `Bearer ${token}`
+            // }
+            // });
+            // return await response.json();
+
+            // For demo, return mock data
+            return {
+                listings_count: 5,
+                favorites_count: 3,
+                messages_count: 2,
+                rating: 4.8,
+                total_sales: 125000
+            };
+
+        } catch (error) {
+            console.error('Error getting user stats:', error);
+            return null;
+        }
+    }
+}
+
+// Create global auth instance
+const auth = new AuthManager();
+
+// Initialize auth when page loads
+window.addEventListener('DOMContentLoaded', () => {
+    auth.init();
+});
+
+// Make auth available globally
+window.auth = auth;
